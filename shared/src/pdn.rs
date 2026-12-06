@@ -147,8 +147,8 @@ impl PdnHoster {
             .0
             .split('.')
             .map(str::parse::<i32>)
-            .chain(iter::repeat(Ok(-1)))
-            .map(|r| r.map_err(|_| HosterError::DepParser));
+            .map(|r| r.map_err(|_| HosterError::DepParser))
+            .chain(iter::repeat_with(|| Ok(-1)));
         let version = Version {
             major: version_iter.next().ok_or(HosterError::DepParser)??,
             minor: version_iter.next().ok_or(HosterError::DepParser)??,
