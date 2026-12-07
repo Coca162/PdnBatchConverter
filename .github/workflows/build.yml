@@ -34,9 +34,10 @@ jobs:
       id: latest-pdn
       shell: pwsh
       run: |
-          $LatestRelease = Invoke-RestMethod -Uri 'https://api.github.com/repos/paintdotnet/release/releases' | Select-Object -First 1
-          echo "PDN_VERSION=$($LatestRelease.tag_name)" >> $env:GITHUB_OUTPUT
-          $DownloadUrl = $LatestRelease.assets.browser_download_url | Where-Object -FilterScript { $_.EndsWith(".winmsi.$('${{ runner.arch }}'.ToLower()).zip") } | Select-Object -First 1
+          $LatestReleases = Invoke-RestMethod -Uri 'https://api.github.com/repos/paintdotnet/release/releases'
+          $Release = $LatestReleases | Where tag_name -eq 'v5.1.12'
+          echo "PDN_VERSION=$($Release.tag_name)" >> $env:GITHUB_OUTPUT
+          $DownloadUrl = $Release.assets.browser_download_url | Where-Object -FilterScript { $_.EndsWith(".winmsi.$('${{ runner.arch }}'.ToLower()).zip") } | Select-Object -First 1
           echo "PDN_DOWNLOAD=$DownloadUrl" >> $env:GITHUB_OUTPUT
 
     - name: Cache Dotnet Libraries
